@@ -173,7 +173,7 @@ Pequén USB is a native GNOME Shell Extension and Python 3 daemon for USBGuard, 
   - `history.py`: SQLite connection history database manager
   - `cli.py`: Command-line tool to query connection history and device status
 - `icons/`: Vector SVG icons for Pequén USB
-- `.planning/`: Alicanto GSD specification and tracking system
+- `.planning/`: GSD specification and tracking system (Giskard-Sys workflow)
 - `pyproject.toml`: Modern Python build configuration
 - `install.sh`: Automated build and local installation script
 
@@ -219,7 +219,8 @@ Pequén USB is a native GNOME Shell Extension and Python 3 daemon for USBGuard, 
 - ADR-001: Separation of concerns between GNOME Shell ESM Extension (GJS UI) and Pequén Python 3 Daemon (DBus / SQLite History).
 - ADR-002: Zero-dependency Python 3 implementation using pathlib, sqlite3, shlex, and dbus-python.
 - ADR-003: SQLite history database stored under ~/.config/pequen-usb/history.db for device event history.
-- ADR-004: Differentiation between Alicanto GSD specification framework (`.planning/` files) and runtime SQLite 3 connection history database (`history.db`).
+- ADR-004: Differentiation between the GSD specification framework (`.planning/` files) and runtime SQLite 3 connection history database (`history.db`).
+- ADR-006: Project memory and agent workflow are provided by the Giskard-Sys local connector (`http://localhost:3500`, `POST /memory/add` and `GET /memory/graph?filter=project:pequen-usb`). The previous Alicanto/CaveMem stack is retired; memory content is stored in clear natural language.
 - ADR-005: System package manager auto-detection (`pacman`, `apt`, `dnf`, `zypper`) in `install.sh` for `usbguard` system dependency.
 
 ```
@@ -297,9 +298,10 @@ This document maintains the persistent version history and specification logs fo
 
 ## File: AGENT.md
 ```md
-# AGENT.md - Alicanto Workflow Integration for Pequén USB
+# AGENT.md - Giskard-Sys Workflow Integration for Pequén USB
 
-This repository is integrated with the **Alicanto AI Tools** ecosystem.
+This repository is integrated with the **Giskard-Sys** local connector
+(`http://localhost:3500`).
 
 ## Mandatory Agent Workflow Rules
 
@@ -315,9 +317,19 @@ Always reference and maintain the GSD planning files in `.planning/`:
 ### 2. Terminal Commands (`rtk`)
 - ALL terminal/shell execution commands MUST be prefixed with `rtk` (e.g. `rtk git status`, `rtk python3 -m pytest`).
 
-### 3. CaveMem Integration (Bilingual Caveman Format - BCF)
-- Query CaveMem before starting complex tasks: `rtk cavemem query "<topic>"`
-- Save solutions and gotchas in BCF: `cavemem add <category> "[EN] caveman notes... [ES] nota completa en español..." -t "pequen-usb,gnome"`
+### 3. Project Memory (Giskard-Sys)
+- Check health first: `curl -s http://localhost:3500/health` → `Giskard-Sys Connector OK`.
+- Query project memory before starting complex tasks:
+  ```bash
+  curl -s "http://localhost:3500/memory/graph?filter=project:pequen-usb&limit=20"
+  ```
+- Save solutions and gotchas (natural language, no compressed dialects):
+  ```bash
+  curl -s -X POST http://localhost:3500/memory/add \
+    -H "Content-Type: application/json" \
+    -d '{"project":"pequen-usb","category":"gotcha","tags":"pequen-usb,gnome","content":"..."}'
+  ```
+- Valid categories: `gotcha`, `rule`, `flow`, `config`, `dependency`.
 
 ### 4. Supply-Chain & Package Safety Gate
 - Check dependency legitimacy before installing: `rtk pip index versions <package>` / `rtk npm view <package>`.
@@ -941,23 +953,24 @@ where = ["src"]
 ```md
 # pequen-usb - Workflow Obligatorio del Agente
 
-Este proyecto forma parte del ecosistema de herramientas de seguridad de CachyOS / Alicanto (GNOME Extension + Python 3 DBus Daemon).
+Este proyecto forma parte del ecosistema de herramientas de seguridad de CachyOS / Giskard-Sys (GNOME Extension + Python 3 DBus Daemon).
 
 ## WORKFLOW OBLIGATORIO DEL AGENTE
 
-### Fase 1 - Antes de Modificar Código: Consultar CaveMem
-Antes de solucionar cualquier bug, refactorizar o añadir características, **DEBES** realizar una búsqueda semántica en la base de datos CaveMem del proyecto:
+### Fase 1 - Antes de Modificar Código: Consultar la Memoria del Proyecto
+Antes de solucionar cualquier bug, refactorizar o añadir características, **DEBES** consultar la memoria del proyecto en Giskard-Sys (`http://localhost:3500`):
 ```bash
-rtk cavemem query "<task keywords>"
+curl -s "http://localhost:3500/memory/graph?filter=project:pequen-usb&limit=20"
 ```
+Si el conector no responde, verifica primero `curl -s http://localhost:3500/health`
+(`Giskard-Sys Connector OK`) y anótalo en la wave como bloqueo, sin bloquear el trabajo.
 
-### Fase 2 - Al Resolver: Guardar en CaveMem (BCF)
-Al solucionar un bug complejo, definir una convención de código o resolver un problema técnico (gotcha), **DEBES** registrarlo en CaveMem usando el Formato Caveman Bilingüe (BCF):
-- **`[EN]`**: Inglés comprimido al estilo "caveman" (omitiendo artículos, pronombres y verbos auxiliares) para minimizar tokens LLM.
-- **`[ES]`**: Español natural completo para referencia del desarrollador y panel web.
-
+### Fase 2 - Al Resolver: Guardar en la Memoria del Proyecto
+Al solucionar un bug complejo, definir una convención de código o resolver un problema técnico (gotcha), **DEBES** registrarlo en Giskard-Sys en lenguaje natural claro (sin dialectos comprimidos):
 ```bash
-cavemem add <category> "[EN] compressed fact... [ES] descripción en español..." -t "pequen-usb,<tags>"
+curl -s -X POST http://localhost:3500/memory/add \
+  -H "Content-Type: application/json" \
+  -d '{"project":"pequen-usb","category":"gotcha","tags":"pequen-usb,<tags>","content":"causa raíz, síntoma y cómo verificarlo"}'
 ```
 *Categorías Válidas*: `gotcha`, `rule`, `flow`, `config`, `dependency`.
 

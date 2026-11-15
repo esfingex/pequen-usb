@@ -1,22 +1,23 @@
 # pequen-usb - Workflow Obligatorio del Agente
 
-Este proyecto forma parte del ecosistema de herramientas de seguridad de CachyOS / Alicanto (GNOME Extension + Python 3 DBus Daemon).
+Este proyecto forma parte del ecosistema de herramientas de seguridad de CachyOS / Giskard-Sys (GNOME Extension + Python 3 DBus Daemon).
 
 ## WORKFLOW OBLIGATORIO DEL AGENTE
 
-### Fase 1 - Antes de Modificar Código: Consultar CaveMem
-Antes de solucionar cualquier bug, refactorizar o añadir características, **DEBES** realizar una búsqueda semántica en la base de datos CaveMem del proyecto:
+### Fase 1 - Antes de Modificar Código: Consultar la Memoria del Proyecto
+Antes de solucionar cualquier bug, refactorizar o añadir características, **DEBES** consultar la memoria del proyecto en Giskard-Sys (`http://localhost:3500`):
 ```bash
-rtk cavemem query "<task keywords>"
+curl -s "http://localhost:3500/memory/graph?filter=project:pequen-usb&limit=20"
 ```
+Si el conector no responde, verifica primero `curl -s http://localhost:3500/health`
+(`Giskard-Sys Connector OK`) y anótalo en la wave como bloqueo, sin bloquear el trabajo.
 
-### Fase 2 - Al Resolver: Guardar en CaveMem (BCF)
-Al solucionar un bug complejo, definir una convención de código o resolver un problema técnico (gotcha), **DEBES** registrarlo en CaveMem usando el Formato Caveman Bilingüe (BCF):
-- **`[EN]`**: Inglés comprimido al estilo "caveman" (omitiendo artículos, pronombres y verbos auxiliares) para minimizar tokens LLM.
-- **`[ES]`**: Español natural completo para referencia del desarrollador y panel web.
-
+### Fase 2 - Al Resolver: Guardar en la Memoria del Proyecto
+Al solucionar un bug complejo, definir una convención de código o resolver un problema técnico (gotcha), **DEBES** registrarlo en Giskard-Sys en lenguaje natural claro (sin dialectos comprimidos):
 ```bash
-cavemem add <category> "[EN] compressed fact... [ES] descripción en español..." -t "pequen-usb,<tags>"
+curl -s -X POST http://localhost:3500/memory/add \
+  -H "Content-Type: application/json" \
+  -d '{"project":"pequen-usb","category":"gotcha","tags":"pequen-usb,<tags>","content":"causa raíz, síntoma y cómo verificarlo"}'
 ```
 *Categorías Válidas*: `gotcha`, `rule`, `flow`, `config`, `dependency`.
 
