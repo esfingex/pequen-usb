@@ -220,7 +220,7 @@ Pequén USB is a native GNOME Shell Extension and Python 3 daemon for USBGuard, 
 - ADR-002: Zero-dependency Python 3 implementation using pathlib, sqlite3, shlex, and dbus-python.
 - ADR-003: SQLite history database stored under ~/.config/pequen-usb/history.db for device event history.
 - ADR-004: Differentiation between the GSD specification framework (`.planning/` files) and runtime SQLite 3 connection history database (`history.db`).
-- ADR-006: Project memory and agent workflow are provided by the Giskard-Sys local connector (`http://localhost:3500`, `POST /memory/add` and `GET /memory/graph?filter=project:pequen-usb`). The previous Alicanto/CaveMem stack is retired; memory content is stored in clear natural language.
+- ADR-006: Project memory and agent workflow are provided by the Giskard-Sys local connector (`http://localhost:3500`, `POST /memory/add` and `GET /memory/graph?filter=project:pequen-usb`). Memory content is stored in clear natural language.
 - ADR-005: System package manager auto-detection (`pacman`, `apt`, `dnf`, `zypper`) in `install.sh` for `usbguard` system dependency.
 
 ```
